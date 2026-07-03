@@ -1,0 +1,49 @@
+# Forex screener configuration — edit values here, never in code.
+
+[watchlist]
+# display symbol -> TwelveData symbol
+XAUUSD = "XAU/USD"
+EURUSD = "EUR/USD"
+GBPUSD = "GBP/USD"
+USDJPY = "USD/JPY"
+NZDUSD = "NZD/USD"
+AUDUSD = "AUD/USD"
+
+[dxy]
+# DXY has no affordable official API source; we use Yahoo's index feed.
+symbol = "DX-Y.NYB"
+# Yahoo gives 1h bars; we aggregate to H4. Offset 1 aligns the H4 grid with
+# TwelveData's (01/05/09/13/17/21 UTC), verified 2026-07-03.
+h4_offset_hours = 1
+
+[data]
+d1_outputsize = 130          # ~6 months of daily bars, keeps EMA21 stable
+h4_outputsize = 250          # ~2 months of H4 bars
+min_call_interval_s = 8.0    # free tier: 8 credits/min
+
+[thresholds]
+# Starting points from the 2026-07-03 brainstorm — tune after calibration.
+trend_min_bars_one_side = 5  # D1 closes on one side of EMA21
+trend_min_slope_atr = 0.3    # (EMA_now - EMA_5bars_ago) / ATR14
+choppy_max_crosses = 3       # >= this many EMA crosses in 10 bars -> choppy
+pullback_max_atr = 0.8       # close within this xATR of EMA21 H4 -> pullback
+extended_min_atr = 1.5       # close beyond this xATR of EMA21 H4 -> extended
+st_flip_recent_bars = 3      # Supertrend flip within N bars counts as "recent"
+level_max_dist_atr = 1.0     # a level within this xATR counts as "nearby" (grade B)
+
+[news]
+# ForexFactory weekly calendar (unofficial, free). Cached daily; a dead feed
+# degrades to yesterday's cache with a warning.
+feed_url = "https://nfs.faireconomy.media/ff_calendar_thisweek.json"
+impact_levels = ["High"]     # only red-folder events in v1
+flag_window_hours = 8.0      # flag a pair when news is within this window
+
+[news.extra_currency_map]
+# route currencies that appear in no watchlist symbol
+CNY = ["AUDUSD", "NZDUSD"]   # China data moves the antipodeans
+
+[schedule]
+# Advisory only — the CLI never schedules itself; the calling agent/cron does.
+# Golden times: London open ~07:00 UTC, US session ~12:30 UTC (use 12).
+utc_hours = [7, 12]
+# Alternative: every H4 close on TwelveData's grid: [1, 5, 9, 13, 17, 21]
